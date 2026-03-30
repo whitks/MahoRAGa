@@ -1,0 +1,466 @@
+
+
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                                                                             |
+|                        \u2584\u2580\u2580 \u2584\u2580\u2588 \u2588\u2580\u2580 \u2580\u2588\u2580 \u2588\u2580\u2584\u2580\u2588 \u2588\u2580\u2580 \u2588\u2580\u2588                        |
+|                        \u2588\u2580  \u2588\u2580\u2588 \u2584\u2584\u2588  \u2588  \u2588 \u2580 \u2588 \u2588\u2584\u2584 \u2588\u2580\u2580                        |
+|                                                                             |
+|                                                                             |
+|                                FastMCP 3.1.1                                |
+|                            https://gofastmcp.com                            |
+|                                                                             |
+|                   \U0001f5a5  Server:      knowledge-graph, 3.1.1                    |
+|                   \U0001f680 Deploy free: https://fastmcp.cloud                     |
+|                                                                             |
++-----------------------------------------------------------------------------+
+
+
+[03/31/26 00:10:43] INFO     Starting MCP server               transport.py:273
+                             'knowledge-graph' with transport                  
+                             'sse' on                                          
+                             http://127.0.0.1:8000/sse                         
+INFO:     Started server process [9684]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+ERROR:    Exception in ASGI application
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 81, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 192, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 799, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    |     result = await app(  # type: ignore[func-returns-value]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    |     return await self.app(scope, receive, send)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |   File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    |     self.gen.throw(typ, value, traceback)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    |     await response(scope, wrapped_receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    |     async for chunk in self.body_iterator:
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    |     assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+  File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    await response(scope, wrapped_receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    async for chunk in self.body_iterator:
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+ERROR:    Exception in ASGI application
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 81, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 192, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 799, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    |     result = await app(  # type: ignore[func-returns-value]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    |     return await self.app(scope, receive, send)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |   File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    |     self.gen.throw(typ, value, traceback)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    |     await response(scope, wrapped_receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    |     async for chunk in self.body_iterator:
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    |     assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+  File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    await response(scope, wrapped_receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    async for chunk in self.body_iterator:
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+ERROR:    Exception in ASGI application
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 81, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 192, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 799, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    |     result = await app(  # type: ignore[func-returns-value]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    |     return await self.app(scope, receive, send)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |   File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    |     self.gen.throw(typ, value, traceback)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    |     await response(scope, wrapped_receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    |     async for chunk in self.body_iterator:
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    |     assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+  File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    await response(scope, wrapped_receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    async for chunk in self.body_iterator:
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+ERROR:    Exception in ASGI application
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 81, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 192, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 799, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    |     result = await app(  # type: ignore[func-returns-value]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    |     return await self.app(scope, receive, send)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |   File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    |     self.gen.throw(typ, value, traceback)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    |     await response(scope, wrapped_receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    |     async for chunk in self.body_iterator:
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    |     assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+  File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    await response(scope, wrapped_receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    async for chunk in self.body_iterator:
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+ERROR:    Exception in ASGI application
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 81, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 192, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 799, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    |     result = await app(  # type: ignore[func-returns-value]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    |     return await self.app(scope, receive, send)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    |     raise app_exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |   File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    |     self.gen.throw(typ, value, traceback)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    |     await response(scope, wrapped_receive, send)
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    |     async for chunk in self.body_iterator:
+    |   File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    |     assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\fastmcp\server\http.py", line 102, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 198, in __call__
+    raise app_exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+  File "C:\Program Files\Python311\Lib\contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 194, in __call__
+    await response(scope, wrapped_receive, send)
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 232, in __call__
+    async for chunk in self.body_iterator:
+  File "C:\Users\user\OneDrive\Desktop\programming\hitarthboi\.venv\Lib\site-packages\starlette\middleware\base.py", line 178, in body_stream
+    assert message["type"] == "http.response.body", f"Unexpected message: {message}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unexpected message: {'type': 'http.response.start', 'status': 200, 'headers': [(b'content-length', b'0')]}

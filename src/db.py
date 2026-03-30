@@ -6,6 +6,7 @@ import os
 import platform
 import logging
 import threading
+import hashlib
 from . import embeddings as emb
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -226,6 +227,67 @@ def init_schema(conn: kuzu.Connection) -> None:
 
     if "ATTACHED_TO" not in existing_rel_tables:
         conn.execute("CREATE REL TABLE ATTACHED_TO(FROM Artifact TO Error)")
+
+    if "SessionTree" not in existing_node_tables:
+        conn.execute(
+            """
+            CREATE NODE TABLE SessionTree(
+                id STRING,
+                name STRING,
+                project_id STRING,
+                source_scope STRING,
+                created_at STRING,
+                updated_at STRING,
+                last_revision_id STRING,
+                PRIMARY KEY (id)
+            )
+            """
+        )
+
+    if "SessionTreeNode" not in existing_node_tables:
+        conn.execute(
+            """
+            CREATE NODE TABLE SessionTreeNode(
+                id STRING,
+                tree_id STRING,
+                parent_id STRING,
+                node_kind STRING,
+                title STRING,
+                content STRING,
+                source_session_id STRING,
+                source_entity_type STRING,
+                source_entity_id STRING,
+                prompt_index INT64,
+                created_at STRING,
+                updated_at STRING,
+                PRIMARY KEY (id)
+            )
+            """
+        )
+
+    if "SessionTreeRevision" not in existing_node_tables:
+        conn.execute(
+            """
+            CREATE NODE TABLE SessionTreeRevision(
+                id STRING,
+                tree_id STRING,
+                prompt_text STRING,
+                response_summary STRING,
+                change_summary STRING,
+                created_at STRING,
+                PRIMARY KEY (id)
+            )
+            """
+        )
+
+    if "TREE_HAS_NODE" not in existing_rel_tables:
+        conn.execute("CREATE REL TABLE TREE_HAS_NODE(FROM SessionTree TO SessionTreeNode)")
+
+    if "TREE_NODE_PARENT" not in existing_rel_tables:
+        conn.execute("CREATE REL TABLE TREE_NODE_PARENT(FROM SessionTreeNode TO SessionTreeNode)")
+
+    if "TREE_HAS_REVISION" not in existing_rel_tables:
+        conn.execute("CREATE REL TABLE TREE_HAS_REVISION(FROM SessionTree TO SessionTreeRevision)")
 
 
 def _result_to_dicts(result) -> list[dict]:
@@ -2189,3 +2251,540 @@ def search_artifacts_by_tag(
         if isinstance(tags, list) and tag in tags:
             matched.append(a)
     return matched
+
+
+def _stable_tree_node_id(
+    tree_id: str,
+    node_kind: str,
+    source_entity_id: Optional[str] = None,
+    parent_id: Optional[str] = None,
+    prompt_index: Optional[int] = None,
+) -> str:
+    parts = [tree_id, node_kind, source_entity_id or "", parent_id or "", str(prompt_index or "")]
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "::".join(parts)))
+
+
+def _tree_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _tree_tokens(value: str) -> set[str]:
+    lowered = value.lower()
+    for ch in ",.;:!?()[]{}<>\"'`/\\|-_\n\t":
+        lowered = lowered.replace(ch, " ")
+    return {t for t in lowered.split() if len(t) >= 3}
+
+
+def _upsert_tree_node(
+    conn: kuzu.Connection,
+    *,
+    tree_id: str,
+    parent_id: str,
+    node_kind: str,
+    title: str,
+    content: str,
+    source_session_id: str = "",
+    source_entity_type: str = "",
+    source_entity_id: str = "",
+    prompt_index: int = 0,
+) -> str:
+    node_id = _stable_tree_node_id(
+        tree_id,
+        node_kind,
+        source_entity_id=source_entity_id,
+        parent_id=parent_id,
+        prompt_index=prompt_index,
+    )
+    now = _tree_now()
+
+    conn.execute(
+        """
+        MATCH (n:SessionTreeNode {id: $id})
+        SET n.title = $title,
+            n.content = $content,
+            n.updated_at = $updated_at,
+            n.source_session_id = $source_session_id,
+            n.source_entity_type = $source_entity_type,
+            n.source_entity_id = $source_entity_id,
+            n.prompt_index = $prompt_index
+        """,
+        {
+            "id": node_id,
+            "title": title,
+            "content": content,
+            "updated_at": now,
+            "source_session_id": source_session_id,
+            "source_entity_type": source_entity_type,
+            "source_entity_id": source_entity_id,
+            "prompt_index": prompt_index,
+        },
+    )
+
+    exists_result = conn.execute("MATCH (n:SessionTreeNode {id: $id}) RETURN n.id LIMIT 1", {"id": node_id})
+    if not exists_result.has_next():
+        conn.execute(
+            """
+            CREATE (:SessionTreeNode {
+                id: $id,
+                tree_id: $tree_id,
+                parent_id: $parent_id,
+                node_kind: $node_kind,
+                title: $title,
+                content: $content,
+                source_session_id: $source_session_id,
+                source_entity_type: $source_entity_type,
+                source_entity_id: $source_entity_id,
+                prompt_index: $prompt_index,
+                created_at: $created_at,
+                updated_at: $updated_at
+            })
+            """,
+            {
+                "id": node_id,
+                "tree_id": tree_id,
+                "parent_id": parent_id,
+                "node_kind": node_kind,
+                "title": title,
+                "content": content,
+                "source_session_id": source_session_id,
+                "source_entity_type": source_entity_type,
+                "source_entity_id": source_entity_id,
+                "prompt_index": prompt_index,
+                "created_at": now,
+                "updated_at": now,
+            },
+        )
+
+    conn.execute(
+        """
+        MATCH (t:SessionTree {id: $tree_id}), (n:SessionTreeNode {id: $node_id})
+        MERGE (t)-[:TREE_HAS_NODE]->(n)
+        """,
+        {"tree_id": tree_id, "node_id": node_id},
+    )
+    conn.execute(
+        """
+        MATCH (p:SessionTreeNode {id: $parent_id}), (n:SessionTreeNode {id: $node_id})
+        MERGE (p)-[:TREE_NODE_PARENT]->(n)
+        """,
+        {"parent_id": parent_id, "node_id": node_id},
+    )
+    return node_id
+
+
+def _clear_tree_nodes(conn: kuzu.Connection, tree_id: str) -> None:
+    conn.execute(
+        """
+        MATCH (n:SessionTreeNode {tree_id: $tree_id})-[r:TREE_NODE_PARENT]->(c:SessionTreeNode {tree_id: $tree_id})
+        DELETE r
+        """,
+        {"tree_id": tree_id},
+    )
+    conn.execute(
+        """
+        MATCH (t:SessionTree {id: $tree_id})-[r:TREE_HAS_NODE]->(n:SessionTreeNode {tree_id: $tree_id})
+        DELETE r
+        """,
+        {"tree_id": tree_id},
+    )
+    conn.execute("MATCH (n:SessionTreeNode {tree_id: $tree_id}) DELETE n", {"tree_id": tree_id})
+
+
+def build_session_tree_from_history(
+    conn: kuzu.Connection,
+    tree_name: str,
+    project_id: Optional[str] = None,
+    max_sessions: int = 200,
+) -> dict:
+    now = _tree_now()
+    safe_max_sessions = max(1, int(max_sessions))
+    existing_result = conn.execute(
+        """
+        MATCH (t:SessionTree {name: $name, project_id: $project_id})
+        RETURN t.* LIMIT 1
+        """,
+        {"name": tree_name, "project_id": project_id or ""},
+    )
+    existing_rows = _result_to_dicts(existing_result)
+
+    if existing_rows:
+        tree = existing_rows[0]
+        tree_id = tree["id"]
+        _clear_tree_nodes(conn, tree_id)
+        conn.execute(
+            "MATCH (t:SessionTree {id: $id}) SET t.updated_at = $updated_at",
+            {"id": tree_id, "updated_at": now},
+        )
+    else:
+        tree_id = str(uuid.uuid4())
+        conn.execute(
+            """
+            CREATE (:SessionTree {
+                id: $id,
+                name: $name,
+                project_id: $project_id,
+                source_scope: "prior_sessions",
+                created_at: $created_at,
+                updated_at: $updated_at,
+                last_revision_id: ""
+            })
+            """,
+            {
+                "id": tree_id,
+                "name": tree_name,
+                "project_id": project_id or "",
+                "created_at": now,
+                "updated_at": now,
+            },
+        )
+
+    root_id = _stable_tree_node_id(tree_id, "root", source_entity_id="root")
+    conn.execute(
+        """
+        CREATE (:SessionTreeNode {
+            id: $id,
+            tree_id: $tree_id,
+            parent_id: "",
+            node_kind: "root",
+            title: $title,
+            content: $content,
+            source_session_id: "",
+            source_entity_type: "",
+            source_entity_id: "root",
+            prompt_index: 0,
+            created_at: $created_at,
+            updated_at: $updated_at
+        })
+        """,
+        {
+            "id": root_id,
+            "tree_id": tree_id,
+            "title": f"Session Tree: {tree_name}",
+            "content": "Built from prior session history.",
+            "created_at": now,
+            "updated_at": now,
+        },
+    )
+    conn.execute(
+        "MATCH (t:SessionTree {id: $tree_id}), (n:SessionTreeNode {id: $node_id}) MERGE (t)-[:TREE_HAS_NODE]->(n)",
+        {"tree_id": tree_id, "node_id": root_id},
+    )
+
+    if project_id:
+        sessions_result = conn.execute(
+            """
+            MATCH (s:Session {project_id: $project_id})
+            RETURN s.* ORDER BY s.started_at DESC LIMIT $limit
+            """,
+            {"project_id": project_id, "limit": safe_max_sessions},
+        )
+    else:
+        sessions_result = conn.execute(
+            "MATCH (s:Session) RETURN s.* ORDER BY s.started_at DESC LIMIT $limit",
+            {"limit": safe_max_sessions},
+        )
+
+    sessions = _result_to_dicts(sessions_result)
+    for session in sessions:
+        session["files_touched"] = _parse_json_field(session.get("files_touched"))
+
+    node_count = 1
+    for session in sessions:
+        files_text = ", ".join(session.get("files_touched", []))
+        session_node_id = _upsert_tree_node(
+            conn,
+            tree_id=tree_id,
+            parent_id=root_id,
+            node_kind="session",
+            title=f"Session {session['id'][:8]}",
+            content=f"Summary: {session.get('summary', '')}\nFiles: {files_text}",
+            source_session_id=session["id"],
+            source_entity_type="Session",
+            source_entity_id=session["id"],
+        )
+        node_count += 1
+
+        errors = get_errors_for_session(conn, session["id"])
+        for error in errors:
+            error_node_id = _upsert_tree_node(
+                conn,
+                tree_id=tree_id,
+                parent_id=session_node_id,
+                node_kind="error",
+                title=error.get("message", "Error"),
+                content=f"Context: {error.get('context', '')}\nFile: {error.get('file', '')}",
+                source_session_id=session["id"],
+                source_entity_type="Error",
+                source_entity_id=error["id"],
+            )
+            node_count += 1
+
+            solutions = get_solutions_for_errors(conn, [error["id"]])
+            for solution in solutions:
+                _upsert_tree_node(
+                    conn,
+                    tree_id=tree_id,
+                    parent_id=error_node_id,
+                    node_kind="solution",
+                    title="Solution",
+                    content=f"Description: {solution.get('description', '')}\nCode: {solution.get('code_snippet', '')}",
+                    source_session_id=session["id"],
+                    source_entity_type="Solution",
+                    source_entity_id=solution["id"],
+                )
+                node_count += 1
+
+        concepts = get_concepts_for_session(conn, session["id"])
+        for concept in concepts:
+            tags = ", ".join(concept.get("tags", []))
+            _upsert_tree_node(
+                conn,
+                tree_id=tree_id,
+                parent_id=session_node_id,
+                node_kind="concept",
+                title=concept.get("title", "Concept"),
+                content=f"{concept.get('content', '')}\nTags: {tags}",
+                source_session_id=session["id"],
+                source_entity_type="Concept",
+                source_entity_id=concept["id"],
+            )
+            node_count += 1
+
+        artifacts = get_artifacts_for_session(conn, session["id"])
+        for artifact in artifacts:
+            tags = ", ".join(artifact.get("tags", []))
+            _upsert_tree_node(
+                conn,
+                tree_id=tree_id,
+                parent_id=session_node_id,
+                node_kind="artifact",
+                title=artifact.get("title", "Artifact"),
+                content=f"Type: {artifact.get('type', '')}\nDescription: {artifact.get('description', '')}\nTags: {tags}",
+                source_session_id=session["id"],
+                source_entity_type="Artifact",
+                source_entity_id=artifact["id"],
+            )
+            node_count += 1
+
+    return {
+        "tree_id": tree_id,
+        "tree_name": tree_name,
+        "project_id": project_id,
+        "session_count": len(sessions),
+        "node_count": node_count,
+    }
+
+
+def get_session_tree(conn: kuzu.Connection, tree_id: str) -> dict:
+    tree_result = conn.execute("MATCH (t:SessionTree {id: $id}) RETURN t.* LIMIT 1", {"id": tree_id})
+    tree_rows = _result_to_dicts(tree_result)
+    if not tree_rows:
+        return {"error": f"Session tree '{tree_id}' not found"}
+
+    nodes_result = conn.execute(
+        """
+        MATCH (n:SessionTreeNode {tree_id: $tree_id})
+        RETURN n.* ORDER BY n.created_at ASC
+        """,
+        {"tree_id": tree_id},
+    )
+    nodes = _result_to_dicts(nodes_result)
+
+    for node in nodes:
+        node["content_preview"] = (node.get("content") or "")[:300]
+
+    return {"tree": tree_rows[0], "nodes": nodes, "count": len(nodes)}
+
+
+def get_session_tree_node(conn: kuzu.Connection, node_id: str) -> Optional[dict]:
+    result = conn.execute("MATCH (n:SessionTreeNode {id: $id}) RETURN n.* LIMIT 1", {"id": node_id})
+    rows = _result_to_dicts(result)
+    if rows:
+        return rows[0]
+    return None
+
+
+def update_session_tree_for_prompt(
+    conn: kuzu.Connection,
+    tree_id: str,
+    prompt_text: str,
+    response_summary: str = "",
+) -> dict:
+    tree_result = conn.execute("MATCH (t:SessionTree {id: $id}) RETURN t.* LIMIT 1", {"id": tree_id})
+    tree_rows = _result_to_dicts(tree_result)
+    if not tree_rows:
+        return {"error": f"Session tree '{tree_id}' not found"}
+
+    now = _tree_now()
+    root_result = conn.execute(
+        "MATCH (n:SessionTreeNode {tree_id: $tree_id, node_kind: 'root'}) RETURN n.id LIMIT 1",
+        {"tree_id": tree_id},
+    )
+    if not root_result.has_next():
+        return {"error": f"Session tree '{tree_id}' has no root node"}
+    root_id = root_result.get_next()[0]
+
+    trail_id = _upsert_tree_node(
+        conn,
+        tree_id=tree_id,
+        parent_id=root_id,
+        node_kind="prompt_trail",
+        title="Prompt Trail",
+        content="Per-prompt tree updates.",
+        source_entity_type="PromptTrail",
+        source_entity_id="prompt_trail",
+    )
+
+    prompt_hash = hashlib.sha1(prompt_text.encode("utf-8")).hexdigest()
+    duplicate_result = conn.execute(
+        """
+        MATCH (n:SessionTreeNode {tree_id: $tree_id, node_kind: 'prompt', source_entity_id: $source_entity_id})
+        RETURN n.id LIMIT 1
+        """,
+        {"tree_id": tree_id, "source_entity_id": prompt_hash},
+    )
+    if duplicate_result.has_next():
+        existing_node_id = duplicate_result.get_next()[0]
+        revision_id = str(uuid.uuid4())
+        conn.execute(
+            """
+            CREATE (:SessionTreeRevision {
+                id: $id,
+                tree_id: $tree_id,
+                prompt_text: $prompt_text,
+                response_summary: $response_summary,
+                change_summary: $change_summary,
+                created_at: $created_at
+            })
+            """,
+            {
+                "id": revision_id,
+                "tree_id": tree_id,
+                "prompt_text": prompt_text,
+                "response_summary": response_summary,
+                "change_summary": "noop: duplicate prompt",
+                "created_at": now,
+            },
+        )
+        conn.execute(
+            "MATCH (t:SessionTree {id: $tree_id}), (r:SessionTreeRevision {id: $revision_id}) MERGE (t)-[:TREE_HAS_REVISION]->(r)",
+            {"tree_id": tree_id, "revision_id": revision_id},
+        )
+        conn.execute(
+            "MATCH (t:SessionTree {id: $tree_id}) SET t.last_revision_id = $revision_id, t.updated_at = $updated_at",
+            {"tree_id": tree_id, "revision_id": revision_id, "updated_at": now},
+        )
+        return {
+            "tree_id": tree_id,
+            "revision_id": revision_id,
+            "updated": False,
+            "reason": "duplicate prompt",
+            "node_id": existing_node_id,
+        }
+
+    count_result = conn.execute(
+        "MATCH (n:SessionTreeNode {tree_id: $tree_id, node_kind: 'prompt'}) RETURN count(n)",
+        {"tree_id": tree_id},
+    )
+    prompt_count = count_result.get_next()[0] if count_result.has_next() else 0
+    prompt_index = int(prompt_count) + 1
+
+    prompt_node_id = _upsert_tree_node(
+        conn,
+        tree_id=tree_id,
+        parent_id=trail_id,
+        node_kind="prompt",
+        title=f"Prompt #{prompt_index}",
+        content=f"Prompt: {prompt_text}\nResponse Summary: {response_summary}",
+        source_entity_type="Prompt",
+        source_entity_id=prompt_hash,
+        prompt_index=prompt_index,
+    )
+
+    revision_id = str(uuid.uuid4())
+    conn.execute(
+        """
+        CREATE (:SessionTreeRevision {
+            id: $id,
+            tree_id: $tree_id,
+            prompt_text: $prompt_text,
+            response_summary: $response_summary,
+            change_summary: $change_summary,
+            created_at: $created_at
+        })
+        """,
+        {
+            "id": revision_id,
+            "tree_id": tree_id,
+            "prompt_text": prompt_text,
+            "response_summary": response_summary,
+            "change_summary": "insert: prompt node",
+            "created_at": now,
+        },
+    )
+    conn.execute(
+        "MATCH (t:SessionTree {id: $tree_id}), (r:SessionTreeRevision {id: $revision_id}) MERGE (t)-[:TREE_HAS_REVISION]->(r)",
+        {"tree_id": tree_id, "revision_id": revision_id},
+    )
+    conn.execute(
+        "MATCH (t:SessionTree {id: $tree_id}) SET t.last_revision_id = $revision_id, t.updated_at = $updated_at",
+        {"tree_id": tree_id, "revision_id": revision_id, "updated_at": now},
+    )
+
+    return {
+        "tree_id": tree_id,
+        "revision_id": revision_id,
+        "updated": True,
+        "node_id": prompt_node_id,
+        "prompt_index": prompt_index,
+    }
+
+
+def tree_reasoning_search(
+    conn: kuzu.Connection,
+    tree_id: str,
+    query: str,
+    top_k: int = 5,
+) -> dict:
+    if not query.strip():
+        return {"error": "query cannot be empty", "nodes": [], "count": 0}
+
+    safe_top_k = max(1, min(int(top_k), 50))
+    q_tokens = _tree_tokens(query)
+
+    result = conn.execute(
+        """
+        MATCH (n:SessionTreeNode {tree_id: $tree_id})
+        WHERE n.node_kind <> 'root'
+        RETURN n.*
+        """,
+        {"tree_id": tree_id},
+    )
+    nodes = _result_to_dicts(result)
+    scored = []
+    for node in nodes:
+        hay = f"{node.get('title', '')}\n{node.get('content', '')}"
+        overlap = len(q_tokens.intersection(_tree_tokens(hay)))
+        if overlap == 0:
+            continue
+        # Bias prompt nodes slightly lower so historical context tends to win unless strong match.
+        kind_penalty = 0.8 if node.get("node_kind") == "prompt" else 1.0
+        score = float(overlap) * kind_penalty
+        scored.append({"node": node, "score": score})
+
+    scored.sort(key=lambda item: item["score"], reverse=True)
+    selected = scored[:safe_top_k]
+
+    nodes_out = []
+    for item in selected:
+        node = item["node"]
+        node["score"] = item["score"]
+        nodes_out.append(node)
+
+    return {
+        "tree_id": tree_id,
+        "query": query,
+        "nodes": nodes_out,
+        "count": len(nodes_out),
+        "reasoning_trace": "Selected by token-overlap heuristic over session-tree nodes.",
+    }

@@ -4,16 +4,26 @@ import os
 import threading
 import time
 from collections import deque
+from datetime import datetime
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, StreamingResponse
+from starlette.datastructures import Headers
 
 from fastmcp import FastMCP
 from .tools import register_tools
 
 
 LOGGER = logging.getLogger(__name__)
+
+# Setup file logging for debugging
+_log_file = f"mahoraga_sse_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+_file_handler = logging.FileHandler(_log_file)
+_file_handler.setFormatter(logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s'))
+logging.getLogger().addHandler(_file_handler)
+logging.getLogger().setLevel(logging.DEBUG)
+LOGGER.debug(f"Debug logging started to file: {_log_file}")
 
 mcp = FastMCP("knowledge-graph")
 
@@ -42,6 +52,10 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
         self.max_body_bytes = max_body_bytes
 
     async def dispatch(self, request: Request, call_next):
+        # Skip body size checks for streaming endpoints (SSE, health checks)
+        if request.url.path in ("/sse", "/health", "/metrics"):
+            return await call_next(request)
+        
         content_length = request.headers.get("content-length")
         if content_length:
             try:
@@ -73,6 +87,10 @@ class SimpleRateLimitMiddleware(BaseHTTPMiddleware):
         self._request_times: dict[str, deque[float]] = {}
 
     async def dispatch(self, request: Request, call_next):
+        # Skip rate limiting for streaming endpoints (SSE, health checks)
+        if request.url.path in ("/sse", "/health", "/metrics"):
+            return await call_next(request)
+        
         client_host = request.client.host if request.client else "unknown"
         now = time.monotonic()
 
@@ -106,12 +124,50 @@ class ErrorSanitizationMiddleware(BaseHTTPMiddleware):
             return JSONResponse({"error": "internal server error"}, status_code=500)
 
 
+class RequestLoggingMiddleware(BaseHTTPMiddleware):
+    """Middleware to log all incoming requests and responses for debugging."""
+    async def dispatch(self, request: Request, call_next):
+        # Log incoming request
+        LOGGER.info(f"→ {request.method} {request.url.path}")
+        LOGGER.debug(f"  Headers: {dict(request.headers)}")
+        
+        try:
+            body = await request.body()
+            if body:
+                LOGGER.debug(f"  Body: {body[:500].decode('utf-8', errors='ignore')}")
+        except Exception:
+            pass
+        
+        # Call next middleware/handler
+        response = await call_next(request)
+        
+        # Log response
+        LOGGER.info(f"← {response.status_code} {request.url.path}")
+        return response
+
+
 def _http_middleware() -> list[Middleware]:
     return [
         Middleware(ErrorSanitizationMiddleware),
+        Middleware(RequestLoggingMiddleware),
         Middleware(SimpleRateLimitMiddleware),
         Middleware(BodySizeLimitMiddleware),
     ]
+
+
+def _add_health_check_routes(app):
+    """Add health check routes to the app."""
+    from starlette.routing import Route
+    from starlette.responses import PlainTextResponse
+    
+    async def health(request):
+        return PlainTextResponse("OK")
+    
+    if not hasattr(app, 'routes') or not any(r.path == '/health' for r in app.routes if hasattr(r, 'path')):
+        if hasattr(app, 'add_route'):
+            app.add_route('/health', health, methods=['GET'])
+    
+    return app
 
 
 def main() -> None:
@@ -153,11 +209,13 @@ def main() -> None:
     if args.transport == "stdio":
         mcp.run(transport="stdio")
     else:
+        # SSE transport doesn't work well with Starlette middleware; use it only for UDP/HTTP
+        middleware = _http_middleware() if args.transport != "sse" else []
         mcp.run(
             transport=args.transport,
             host=args.host,
             port=args.port,
-            middleware=_http_middleware(),
+            middleware=middleware,
         )
 
 

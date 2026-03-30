@@ -1595,3 +1595,103 @@ def register_tools(mcp: FastMCP) -> None:
             return {"artifacts": artifacts, "count": len(artifacts)}
         except Exception as e:
             return {"error": str(e), "artifacts": []}
+
+    @mcp.tool
+    def build_session_tree(
+        tree_name: str = "default",
+        project_id: Optional[str] = None,
+        max_sessions: int = 200,
+    ) -> dict:
+        """Build or refresh a separate session-history tree from prior sessions.
+
+        This retrieval subsystem is intentionally separate from embedding search.
+
+        Args:
+            tree_name: Logical tree name.
+            project_id: Optional project scope; if omitted, uses all projects.
+            max_sessions: Maximum prior sessions to include.
+
+        Returns:
+            dict with tree metadata and node/session counts.
+        """
+        try:
+            if _is_blank(tree_name):
+                return {"error": "tree_name cannot be empty"}
+
+            conn = db.get_connection()
+            return db.build_session_tree_from_history(
+                conn,
+                tree_name=tree_name,
+                project_id=project_id,
+                max_sessions=_clamp_limit(max_sessions, default=200, maximum=2000),
+            )
+        except Exception as e:
+            return {"error": str(e)}
+
+    @mcp.tool
+    def get_session_tree(tree_id: str) -> dict:
+        """Get the current session tree and its nodes."""
+        try:
+            if _is_blank(tree_id):
+                return {"error": "tree_id cannot be empty"}
+            conn = db.get_connection()
+            return db.get_session_tree(conn, tree_id)
+        except Exception as e:
+            return {"error": str(e), "nodes": [], "count": 0}
+
+    @mcp.tool
+    def get_session_tree_node(node_id: str) -> dict:
+        """Get full details for one session tree node."""
+        try:
+            if _is_blank(node_id):
+                return {"error": "node_id cannot be empty"}
+            conn = db.get_connection()
+            node = db.get_session_tree_node(conn, node_id)
+            if not node:
+                return {"error": f"Session tree node '{node_id}' not found"}
+            return {"node": node}
+        except Exception as e:
+            return {"error": str(e)}
+
+    @mcp.tool
+    def update_session_tree_for_prompt(
+        tree_id: str,
+        prompt_text: str,
+        response_summary: str = "",
+    ) -> dict:
+        """Apply one per-prompt delta update to the active session tree.
+
+        Intended to be called once per prompt by a dedicated subagent loop.
+        """
+        try:
+            if _is_blank(tree_id):
+                return {"error": "tree_id cannot be empty"}
+            if _is_blank(prompt_text):
+                return {"error": "prompt_text cannot be empty"}
+            conn = db.get_connection()
+            return db.update_session_tree_for_prompt(conn, tree_id, prompt_text, response_summary)
+        except Exception as e:
+            return {"error": str(e)}
+
+    @mcp.tool
+    def tree_reasoning_search(tree_id: str, query: str, top_k: int = 5) -> dict:
+        """Search the separate session tree with reasoning-oriented node selection.
+
+        Note: This intentionally does not route into embedding search.
+        """
+        try:
+            if _is_blank(tree_id):
+                return {"error": "tree_id cannot be empty", "nodes": [], "count": 0}
+            conn = db.get_connection()
+            return db.tree_reasoning_search(
+                conn,
+                tree_id=tree_id,
+                query=query,
+                top_k=_clamp_limit(top_k, default=5, maximum=50),
+            )
+        except Exception as e:
+            return {
+                "error": str(e),
+                "nodes": [],
+                "count": 0,
+            }

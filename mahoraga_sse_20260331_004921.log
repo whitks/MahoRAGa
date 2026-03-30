@@ -1,0 +1,8 @@
+2026-03-31 00:49:21,548 - src.main - DEBUG - Debug logging started to file: mahoraga_sse_20260331_004921.log
+2026-03-31 00:49:21,549 - mcp.server.lowlevel.server - DEBUG - Initializing server 'knowledge-graph'
+2026-03-31 00:49:21,551 - mcp.server.lowlevel.server - DEBUG - Registering handler for ListToolsRequest
+2026-03-31 00:49:21,551 - mcp.server.lowlevel.server - DEBUG - Registering handler for ListResourcesRequest
+2026-03-31 00:49:21,551 - mcp.server.lowlevel.server - DEBUG - Registering handler for PromptListRequest
+2026-03-31 00:49:21,552 - mcp.server.lowlevel.server - DEBUG - Registering handler for CallToolRequest
+2026-03-31 00:49:21,665 - asyncio - DEBUG - Using proactor: IocpProactor
+2026-03-31 00:49:21,728 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started

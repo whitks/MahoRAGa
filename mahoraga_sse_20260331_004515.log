@@ -1,0 +1,8 @@
+2026-03-31 00:45:15,977 - src.main - DEBUG - Debug logging started to file: mahoraga_sse_20260331_004515.log
+2026-03-31 00:45:15,979 - mcp.server.lowlevel.server - DEBUG - Initializing server 'knowledge-graph'
+2026-03-31 00:45:15,980 - mcp.server.lowlevel.server - DEBUG - Registering handler for ListToolsRequest
+2026-03-31 00:45:15,980 - mcp.server.lowlevel.server - DEBUG - Registering handler for ListResourcesRequest
+2026-03-31 00:45:15,980 - mcp.server.lowlevel.server - DEBUG - Registering handler for PromptListRequest
+2026-03-31 00:45:15,981 - mcp.server.lowlevel.server - DEBUG - Registering handler for CallToolRequest
+2026-03-31 00:45:16,067 - asyncio - DEBUG - Using proactor: IocpProactor
+2026-03-31 00:45:16,070 - mcp.server.sse - DEBUG - SseServerTransport initialized with endpoint: /messages/

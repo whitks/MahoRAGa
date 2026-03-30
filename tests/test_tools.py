@@ -486,3 +486,79 @@ async def test_update_project_missing_returns_error(test_connection):
     )
     assert "error" in result
     assert result.get("updated") is False
+
+
+@pytest.mark.asyncio
+async def test_separate_session_tree_flow(test_connection):
+    mcp = FastMCP("test")
+    register_tools(mcp)
+
+    await _call_tool_fn(mcp, "add_project", "proj-tree", "/tmp/proj-tree", "desc")
+    session = await _call_tool_fn(mcp, "add_session", "proj-tree", "work", ["a.py"])
+    err = await _call_tool_fn(
+        mcp,
+        "log_error",
+        session["session_id"],
+        "Session tree error",
+        "ctx",
+        "a.py",
+    )
+    await _call_tool_fn(mcp, "log_solution", err["error_id"], "fix", "pass")
+
+    built = await _call_tool_fn(mcp, "build_session_tree", "tree-proj", None, 100)
+    assert "tree_id" in built
+    assert built["node_count"] >= 1
+
+    tree = await _call_tool_fn(mcp, "get_session_tree", built["tree_id"])
+    assert "tree" in tree
+    assert tree["count"] >= 1
+
+    update = await _call_tool_fn(
+        mcp,
+        "update_session_tree_for_prompt",
+        built["tree_id"],
+        "How was Session tree error fixed?",
+        "fixed with pass",
+    )
+    assert "revision_id" in update
+
+    search = await _call_tool_fn(
+        mcp,
+        "tree_reasoning_search",
+        built["tree_id"],
+        "session tree error fix",
+        5,
+    )
+    assert "nodes" in search
+    assert search["count"] >= 1
+
+
+@pytest.mark.asyncio
+async def test_session_tree_prompt_update_deduplicates_prompt(test_connection):
+    mcp = FastMCP("test")
+    register_tools(mcp)
+
+    await _call_tool_fn(mcp, "add_project", "proj-tree-dup", "/tmp/proj-tree-dup", "desc")
+    await _call_tool_fn(mcp, "add_session", "proj-tree-dup", "work", ["a.py"])
+
+    built = await _call_tool_fn(mcp, "build_session_tree", "tree-dup", None, 100)
+    tree_id = built["tree_id"]
+
+    first = await _call_tool_fn(
+        mcp,
+        "update_session_tree_for_prompt",
+        tree_id,
+        "same prompt",
+        "summary",
+    )
+    second = await _call_tool_fn(
+        mcp,
+        "update_session_tree_for_prompt",
+        tree_id,
+        "same prompt",
+        "summary",
+    )
+
+    assert first.get("updated") is True
+    assert second.get("updated") is False
+    assert second.get("reason") == "duplicate prompt"
